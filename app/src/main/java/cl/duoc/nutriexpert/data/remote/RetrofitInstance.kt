@@ -13,7 +13,7 @@ object RetrofitInstance {
     // Dónde corren los microservicios:
     //  - Emulador con los servicios en tu computador: "10.0.2.2"
     //  - EC2 de AWS Academy: la Elastic IP (agrégala también en res/xml/network_security_config.xml)
-    const val HOST = "10.0.2.2"
+    const val HOST = "34.234.1.213"
 
     private const val URL_CATALOGO = "http://$HOST:8081/"
     private const val URL_REGISTROS = "http://$HOST:8082/"
