@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 
 @Database(
     entities = [Usuario::class, RegistroTerreno::class, CultivoLocal::class],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -26,10 +26,11 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "nutriexpert.db"
                 )
-                    // v2 agrega los registros; v3 los ids del servidor y la copia del catálogo.
-                    // En el MVP solo hay datos ficticios, así que al cambiar de versión se borra
-                    // la base en vez de migrarla (los usuarios deben volver a iniciar sesión con señal).
-                    .fallbackToDestructiveMigration(true)
+                    // Desde la v3 toda actualización conserva los datos con una migración.
+                    .addMigrations(MIGRACION_3_4)
+                    // Solo las v1 y v2 (prototipos sin sincronización) se recrean. Si en el futuro
+                    // falta una migración, la app falla al abrir en vez de borrar registros.
+                    .fallbackToDestructiveMigrationFrom(true, 1, 2)
                     .build().also { instancia = it }
             }
         }

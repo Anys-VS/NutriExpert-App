@@ -29,8 +29,26 @@ App Android de terreno para el **cálculo nutricional de cultivos**: el agricult
 | Clima en terreno (API externa) | Temperatura, humedad, lluvia y demanda de riego (ET₀) de **Open-Meteo**. Se guarda el clima del día: sin señal se muestran los datos guardados con su hora. |
 | Nuevo registro de terreno | Cultivo, lote, meta de rendimiento y eficiencia de riego (validados), **foto foliar** con la cámara (opcional) y cálculo de nutrientes. Los cultivos vienen de **ms-catalogo** (o su copia local). |
 | Historial | Lista de registros con estado **Pendiente / Sincronizado**. Permite **editar** (lote, meta, eficiencia; recalcula los nutrientes) y **borrar**. |
-| Trabajo sin conexión | Todo se guarda primero en **Room**. La sincronización con **ms-registros** se dispara al abrir la app, al guardar, al editar, al volver la señal y con el botón Sincronizar. |
+| Trabajo sin conexión | Todo se guarda primero en **Room**. La sincronización con **ms-registros** es en los dos sentidos (sube lo pendiente y baja lo que falta) y se dispara al iniciar sesión, al guardar, editar o borrar, al volver la señal y con el botón Sincronizar. |
 | CRUD con microservicios | Crear (`POST`), listar (`GET`), actualizar (`PUT`) y borrar (`DELETE`) registros en ms-registros. |
+
+### Sincronización sin pérdida de datos
+
+Primero se **sube** lo pendiente y después se **baja** lo que falta. Cada registro lleva un `uuid` (identidad única creada en el teléfono, incluso sin señal) y una `version` (la última que conoce del servidor).
+
+| Situación | Qué hace la app |
+|---|---|
+| Registro hecho sin señal | Queda *Pendiente* en Room hasta que ms-registros lo confirma. Reenviarlo no lo duplica |
+| Registro que solo está en el servidor | Se descarga (por ejemplo, en un teléfono nuevo o al reinstalar) |
+| Dos teléfonos editan el mismo registro | El servidor responde `409` y se conservan **las dos versiones**: la segunda queda como "Lote (copia)" |
+| Se borra un registro | Se marca como eliminado y deja de verse; la fila no se borra ni en Room ni en el servidor |
+| Uno lo borra y otro lo edita | La edición se conserva |
+| El servidor pierde su base | Los teléfonos vuelven a enviar sus registros |
+| Se actualiza la app | Room se migra conservando los datos (`Migraciones.kt`) |
+
+Límites: la foto queda solo en el teléfono, y un registro *Pendiente* se pierde si se desinstala la app antes de recuperar la señal.
+
+Código: `SincronizacionRepository` (subir y bajar), `FusionRegistros` (reglas para mezclar) y `SincronizacionDosTelefonosTest` (los casos de la tabla).
 
 ### Arquitectura (MVVM)
 
@@ -62,9 +80,10 @@ Se consume con Retrofit en `data/remote/ClimaApiService.kt`. No se mezcla con lo
 | ms-usuarios | 8083 | POST | `/api/usuarios/registro` | 201 · 400 · 409 | Crear cuenta |
 | ms-usuarios | 8083 | POST | `/api/usuarios/login` | 200 · 401 | Iniciar sesión |
 | ms-catalogo | 8081 | GET | `/api/cultivos` | 200 | Lista de cultivos del formulario |
-| ms-registros | 8082 | POST | `/api/registros` | 201 · 200 si ya existía · 400 | Enviar un registro nuevo |
-| ms-registros | 8082 | PUT | `/api/registros/{id}` | 200 · 400 · 404 | Enviar un registro editado |
-| ms-registros | 8082 | DELETE | `/api/registros/{id}` | 204 · 404 | Borrar un registro ya enviado |
+| ms-registros | 8082 | GET | `/api/registros?usuarioId={id}` | 200 | Descargar los registros del usuario |
+| ms-registros | 8082 | POST | `/api/registros` | 201 · 200 si ya existía · 400 · 409 | Enviar un registro nuevo |
+| ms-registros | 8082 | PUT | `/api/registros/{uuid}` | 200 · 400 · 404 · 409 | Enviar un registro editado |
+| ms-registros | 8082 | DELETE | `/api/registros/{uuid}?version={n}` | 204 · 404 · 409 | Avisar que se borró un registro |
 
 Los errores responden `{ "error": "mensaje" }`. El detalle de cada microservicio (entidades, reglas, Postman) está en el README de [nutriexpert-backend](https://github.com/MagePower91/nutriexpert-backend).
 
