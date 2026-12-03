@@ -122,8 +122,13 @@ Comprobar: `curl http://localhost:8081/api/cultivos` devuelve los 3 cultivos. Pa
 
 ## 6. APK firmado y llave (.jks)
 
-<!-- Reemplazar por las capturas reales: docs/apk-firmado.png y docs/llave-jks.png -->
-_Pendiente: agregar captura del APK firmado y de la llave `.jks`._
+**Llave de firma (.jks)**
+
+![Creación de la llave de firma](docs/llave-jks.png)
+
+**APK firmado (variante release)**
+
+![APK firmado en app/release](docs/apk-firmado.png)
 
 Pasos para generarlo en Android Studio:
 1. **Build → Generate Signed App Bundle or APK… → APK**.
