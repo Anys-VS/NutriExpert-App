@@ -12,11 +12,13 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -69,7 +71,7 @@ class RegistrosViewModelTest {
         crear(listOf(registro(1, sincronizado = false)))
         advanceUntilIdle()
 
-        coVerify(exactly = 0) { sincronizacion.sincronizarPendientes() }
+        coVerify(exactly = 0) { sincronizacion.sincronizar(any()) }
     }
 
     @Test
@@ -78,7 +80,7 @@ class RegistrosViewModelTest {
         crear(listOf(registro(1, sincronizado = false)))
         advanceUntilIdle()
 
-        coVerify(atLeast = 1) { sincronizacion.sincronizarPendientes() }
+        coVerify(atLeast = 1) { sincronizacion.sincronizar(any()) }
     }
 
     @Test
@@ -89,7 +91,7 @@ class RegistrosViewModelTest {
         hayRed.value = true
         advanceUntilIdle()
 
-        coVerify(atLeast = 1) { sincronizacion.sincronizarPendientes() }
+        coVerify(atLeast = 1) { sincronizacion.sincronizar(any()) }
     }
 
     @Test
@@ -111,26 +113,52 @@ class RegistrosViewModelTest {
     }
 
     @Test
-    fun borrarUnoYaEnviado_tambienLoBorraEnElServidor() = runTest(dispatcher) {
-        coEvery { dao.buscar(1) } returns registro(1, sincronizado = true, idServidor = 15)
+    fun alIniciarSesion_bajaLosRegistrosDeEseUsuario() = runTest(dispatcher) {
+        hayRed.value = true
+        val viewModel = crear(emptyList())
+        advanceUntilIdle()
+
+        viewModel.usarSesion(5)
+        advanceUntilIdle()
+
+        coVerify { sincronizacion.sincronizar(5) }
+    }
+
+    @Test
+    fun siSePideOtraMientrasSincroniza_seRepiteAlTerminar() = runTest(dispatcher) {
+        hayRed.value = true
+        coEvery { sincronizacion.sincronizar(any()) } coAnswers { delay(1_000); true }
+        val viewModel = crear(emptyList())
+        runCurrent() // la primera está en curso
+
+        viewModel.sincronizar()
+        viewModel.sincronizar()
+        advanceUntilIdle()
+
+        coVerify(exactly = 2) { sincronizacion.sincronizar(any()) }
+        assertEquals(false, viewModel.sincronizando.value)
+    }
+
+    @Test
+    fun borrarSinRed_loMarcaYQuedaParaDespues() = runTest(dispatcher) {
         val viewModel = crear(emptyList())
 
         viewModel.borrar(1)
         advanceUntilIdle()
 
-        coVerify { dao.borrar(1) }
-        coVerify { sincronizacion.borrarEnServidor(15) }
+        coVerify { dao.marcarEliminado(1) }
+        coVerify(exactly = 0) { sincronizacion.sincronizar(any()) }
     }
 
     @Test
-    fun borrarUnoPendiente_soloLoBorraDelTelefono() = runTest(dispatcher) {
-        coEvery { dao.buscar(2) } returns registro(2, sincronizado = false)
+    fun borrarConRed_avisaAlServidor() = runTest(dispatcher) {
+        hayRed.value = true
         val viewModel = crear(emptyList())
-
-        viewModel.borrar(2)
         advanceUntilIdle()
 
-        coVerify { dao.borrar(2) }
-        coVerify(exactly = 0) { sincronizacion.borrarEnServidor(any()) }
+        viewModel.borrar(1)
+        advanceUntilIdle()
+
+        coVerify(atLeast = 2) { sincronizacion.sincronizar(any()) } // la del inicio y la del borrado
     }
 }
