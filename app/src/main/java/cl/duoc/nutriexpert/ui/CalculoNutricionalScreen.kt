@@ -1,9 +1,7 @@
 package cl.duoc.nutriexpert.ui
 
 import android.Manifest
-import android.content.Context
 import android.content.pm.PackageManager
-import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -53,8 +51,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
@@ -130,10 +126,6 @@ fun CalculoNutricionalScreen(
         } else {
             permisoLauncher.launch(Manifest.permission.CAMERA)
         }
-    }
-
-    val foto = remember(estado.fotoUri) {
-        if (estado.fotoUri.isBlank()) null else cargarFoto(contexto, estado.fotoUri)
     }
 
     // Lista de cultivos desde ms-catalogo (con respaldo local si no hay señal).
@@ -243,15 +235,18 @@ fun CalculoNutricionalScreen(
                 )
 
                 Text("Foto foliar (opcional)", color = ColoresMarca.Subtitulo, fontWeight = FontWeight.SemiBold)
-                if (foto != null) {
-                    Image(
-                        bitmap = foto,
-                        contentDescription = "Foto foliar del lote",
-                        modifier = Modifier
-                            .size(160.dp)
-                            .clip(RoundedCornerShape(12.dp)),
-                        contentScale = ContentScale.Crop
-                    )
+                if (estado.fotoUri.isNotBlank()) {
+                    val foto = recordarFoto(estado.fotoUri, ladoMaximo = 500)
+                    if (foto is EstadoFoto.Lista) {
+                        Image(
+                            bitmap = foto.imagen,
+                            contentDescription = "Foto foliar del lote",
+                            modifier = Modifier
+                                .size(160.dp)
+                                .clip(RoundedCornerShape(12.dp)),
+                            contentScale = ContentScale.Crop
+                        )
+                    }
                 }
                 BotonSecundario(
                     texto = if (estado.fotoUri.isBlank()) "Tomar foto foliar" else "Tomar otra foto",
@@ -355,12 +350,3 @@ private fun TarjetaResultado(resultado: Nutrientes) {
 // Formato chileno: coma decimal, un decimal.
 private fun formatoKg(valor: Double): String =
     String.format(Locale.forLanguageTag("es-CL"), "%.1f", valor)
-
-// La cámara entrega una imagen grande: inSampleSize = 4 la reduce para mostrarla.
-private fun cargarFoto(contexto: Context, uri: String): ImageBitmap? {
-    val opciones = BitmapFactory.Options().apply { inSampleSize = 4 }
-    val bitmap = contexto.contentResolver.openInputStream(Uri.parse(uri))?.use { entrada ->
-        BitmapFactory.decodeStream(entrada, null, opciones)
-    } ?: return null
-    return bitmap.asImageBitmap()
-}
