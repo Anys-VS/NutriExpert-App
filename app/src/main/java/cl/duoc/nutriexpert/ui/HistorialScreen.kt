@@ -46,6 +46,17 @@ fun HistorialScreen(
     // Registro que se está editando; null = diálogo cerrado.
     var enEdicion by remember { mutableStateOf<RegistroTerreno?>(null) }
 
+    // Registro cuya foto se está viendo en grande; null = visor cerrado.
+    var conFotoAbierta by remember { mutableStateOf<RegistroTerreno?>(null) }
+
+    conFotoAbierta?.let { registro ->
+        VisorFoto(
+            uri = registro.fotoUri,
+            titulo = "${registro.cultivo} · Lote ${registro.lote}",
+            onCerrar = { conFotoAbierta = null }
+        )
+    }
+
     enEdicion?.let { registro ->
         DialogoEditar(
             registro = registro,
@@ -103,6 +114,7 @@ fun HistorialScreen(
                         registro = registro,
                         onBorrar = { onBorrar(registro.id) },
                         onEditar = { enEdicion = registro },
+                        onVerFoto = { conFotoAbierta = registro },
                         modifier = Modifier.padding(horizontal = 24.dp)
                     )
                 }
@@ -116,6 +128,7 @@ private fun TarjetaHistorial(
     registro: RegistroTerreno,
     onBorrar: () -> Unit,
     onEditar: () -> Unit,
+    onVerFoto: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -151,11 +164,15 @@ private fun TarjetaHistorial(
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold
             )
-            Text(
-                if (registro.fotoUri.isBlank()) "Sin foto foliar" else "Con foto foliar",
-                color = ColoresMarca.Subtitulo,
-                fontSize = 13.sp
-            )
+            if (registro.fotoUri.isBlank()) {
+                Text("Sin foto foliar", color = ColoresMarca.Subtitulo, fontSize = 13.sp)
+            } else {
+                MiniaturaFoto(
+                    uri = registro.fotoUri,
+                    onAbrir = onVerFoto,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
             Row(modifier = Modifier.align(Alignment.End)) {
                 TextButton(onClick = onEditar) {
                     Text("Editar", color = ColoresMarca.Verde, fontWeight = FontWeight.SemiBold)

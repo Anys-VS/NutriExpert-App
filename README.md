@@ -28,7 +28,7 @@ App Android de terreno para el **cálculo nutricional de cultivos**: el agricult
 | Home | Saludo, indicador **En línea / Sin conexión**, tarjeta del **clima del día**, últimos registros y botón **Sincronizar** cuando hay pendientes. |
 | Clima en terreno (API externa) | Temperatura, humedad, lluvia y demanda de riego (ET₀) de **Open-Meteo**. Se guarda el clima del día: sin señal se muestran los datos guardados con su hora. |
 | Nuevo registro de terreno | Cultivo, lote, meta de rendimiento y eficiencia de riego (validados), **foto foliar** con la cámara (opcional) y cálculo de nutrientes. Los cultivos vienen de **ms-catalogo** (o su copia local). |
-| Historial | Lista de registros con estado **Pendiente / Sincronizado**. Permite **editar** (lote, meta, eficiencia; recalcula los nutrientes) y **borrar**. |
+| Historial | Lista de registros con estado **Pendiente / Sincronizado**. Permite **editar** (lote, meta, eficiencia; recalcula los nutrientes), **borrar** y **ver la foto foliar** en grande (solo en el teléfono donde se tomó). |
 | Trabajo sin conexión | Todo se guarda primero en **Room**. La sincronización con **ms-registros** es en los dos sentidos (sube lo pendiente y baja lo que falta) y se dispara al iniciar sesión, al guardar, editar o borrar, al volver la señal y con el botón Sincronizar. |
 | CRUD con microservicios | Crear (`POST`), listar (`GET`), actualizar (`PUT`) y borrar (`DELETE`) registros en ms-registros. |
 
