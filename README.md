@@ -123,7 +123,7 @@ Comprobar: `curl http://localhost:8081/api/cultivos` devuelve los 3 cultivos. Pa
 
 ## 6. APK firmado y llave (.jks)
 
-**> La llave `.jks` y el APK firmado se entregan en una carpeta aparte, según lo acordado con el docente. Por seguridad no se suben al repositorio (están en `.gitignore`).**
+**Llave de firma (.jks)**
 
 ![Creación de la llave de firma](docs/llave-jks.png)
 
@@ -133,7 +133,7 @@ Comprobar: `curl http://localhost:8081/api/cultivos` devuelve los 3 cultivos. Pa
 
 Pasos para generarlo en Android Studio:
 1. **Build → Generate Signed App Bundle or APK… → APK**.
-2. **Create new…** para crear la llave `.jks` (o elegir una existente) con su alias y contraseñas.
+2. **Create new…** para crear la llave `.jks` la primera vez, o **Choose existing…** para firmar con `nutriexpert.jks` (alias `nutriexpert`).
 3. Variante **release** → **Create**. El APK queda en `app/release/app-release.apk`.
 
-> La llave `.jks` y sus contraseñas **no se suben al repositorio** (están en `.gitignore`). Se entregan aparte según las instrucciones del docente.
+> La llave `.jks` y el APK firmado se entregan en una carpeta aparte, según lo acordado con el docente. Por seguridad no se suben al repositorio (están en `.gitignore`).
