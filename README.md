@@ -19,6 +19,7 @@ App Android de terreno para el **cálculo nutricional de cultivos**: el agricult
 |---|---|
 | Ana Vidal Salva | App Android: pantallas y navegación, API externa del clima, edición de registros (app + `PUT` en ms-registros), pruebas unitarias |
 | Dennis Fraser | Microservicios Spring Boot (ms-usuarios, ms-catalogo, ms-registros), integración de la app con los microservicios, scripts de despliegue en EC2 |
+| Carolina Flores | (aportes de Carolina) |Documento ERS (requisitos funcionales y no funcionales), presentación del proyecto, pruebas de la app en dispositivo físico y reporte de errores |
 
 ## 3. Funcionalidades
 
@@ -122,7 +123,7 @@ Comprobar: `curl http://localhost:8081/api/cultivos` devuelve los 3 cultivos. Pa
 
 ## 6. APK firmado y llave (.jks)
 
-**Llave de firma (.jks)**
+**> La llave `.jks` y el APK firmado se entregan en una carpeta aparte, según lo acordado con el docente. Por seguridad no se suben al repositorio (están en `.gitignore`).**
 
 ![Creación de la llave de firma](docs/llave-jks.png)
 
