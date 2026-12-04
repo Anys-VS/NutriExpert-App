@@ -39,6 +39,9 @@ data class CultivoDto(
 // ---------- ms-registros ----------
 data class RegistroDto(
     val id: Long? = null,
+    val uuid: String?,
+    val version: Long?,
+    val eliminado: Boolean = false,
     val idLocal: Long,
     val usuarioId: Long,
     val cultivo: String,

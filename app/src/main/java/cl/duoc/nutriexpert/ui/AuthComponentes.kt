@@ -337,10 +337,21 @@ fun CampoTexto(
             }
         } else null,
         shape = RoundedCornerShape(12.dp),
+        // Colores fijos: el fondo de las pantallas es siempre blanco, así que el texto
+        // debe ser oscuro aunque el teléfono esté en modo oscuro.
         colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = ColoresMarca.Titulo,
+            unfocusedTextColor = ColoresMarca.Titulo,
+            disabledTextColor = ColoresMarca.Subtitulo,
+            focusedContainerColor = Color.White,
+            unfocusedContainerColor = Color.White,
             focusedBorderColor = ColoresMarca.Verde,
+            unfocusedBorderColor = ColoresMarca.ChipBorde,
             focusedLabelColor = ColoresMarca.Verde,
-            cursorColor = ColoresMarca.Verde
+            unfocusedLabelColor = ColoresMarca.Subtitulo,
+            cursorColor = ColoresMarca.Verde,
+            focusedSupportingTextColor = ColoresMarca.Subtitulo,
+            unfocusedSupportingTextColor = ColoresMarca.Subtitulo
         ),
         modifier = modifier.fillMaxWidth()
     )

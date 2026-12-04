@@ -55,6 +55,9 @@ class MainActivity : ComponentActivity() {
                 // Cada usuario ve solo sus registros.
                 val registros = todosLosRegistros.filter { it.usuarioId == sesion?.id }
 
+                // Al entrar un usuario se bajan sus registros de ms-registros.
+                LaunchedEffect(sesion?.id) { registrosViewModel.usarSesion(sesion?.id) }
+
                 LaunchedEffect(Unit) {
                     viewModel.navigationEvents.collectLatest { event ->
                         when (event) {

@@ -39,6 +39,9 @@ class RegistrosViewModel @JvmOverloads constructor(
 
     // Evita dos sincronizaciones a la vez (por ejemplo, al guardar justo cuando vuelve la señal).
     private val enCurso = Mutex()
+    private var repetir = false
+
+    private var usuarioId: Long? = null
 
     init {
         conectividad.iniciar()
@@ -55,14 +58,27 @@ class RegistrosViewModel @JvmOverloads constructor(
         }
     }
 
+    // Se llama al iniciar o cerrar sesión: baja los registros de ese usuario.
+    fun usarSesion(id: Long?) {
+        usuarioId = id
+        if (id != null) sincronizar()
+    }
+
     fun sincronizar() {
         // Sin red no se intenta. Si hay red pero el servidor no responde, la pasada se corta sola.
         if (!conectividad.conectado.value && !conectividad.hayConexion()) return
         viewModelScope.launch {
-            if (!enCurso.tryLock()) return@launch
+            // Ya hay una en curso: se anota para repetirla al terminar y no dejar nada atrás.
+            if (!enCurso.tryLock()) {
+                repetir = true
+                return@launch
+            }
             try {
                 _sincronizando.value = true
-                sincronizacion.sincronizarPendientes()
+                do {
+                    repetir = false
+                    val conectado = sincronizacion.sincronizar(usuarioId)
+                } while (repetir && conectado)
             } finally {
                 _sincronizando.value = false
                 enCurso.unlock()
@@ -96,11 +112,11 @@ class RegistrosViewModel @JvmOverloads constructor(
         }
     }
 
+    // Se oculta en la app, pero no se pierde: queda marcado y se avisa al servidor cuando haya señal.
     fun borrar(id: Long) {
         viewModelScope.launch {
-            val idServidor = dao.buscar(id)?.idServidor
-            dao.borrar(id)
-            if (idServidor != null) sincronizacion.borrarEnServidor(idServidor)
+            dao.marcarEliminado(id)
+            sincronizar()
         }
     }
 
