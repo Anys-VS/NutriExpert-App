@@ -95,7 +95,7 @@ class CalculoNutricionalViewModel @JvmOverloads constructor(
             eficienciaRiego = when {
                 actual.eficienciaRiego.isBlank() -> "Campo obligatorio"
                 eficiencia == null -> "Ingresa un número válido"
-                eficiencia <= 0.0 || eficiencia > 100.0 -> "Debe estar entre 1 y 100"
+                eficiencia < 1.0 || eficiencia > 100.0 -> "Debe estar entre 1 y 100"
                 else -> null
             }
         )
